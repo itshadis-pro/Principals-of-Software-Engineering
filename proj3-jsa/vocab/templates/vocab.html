@@ -1,0 +1,108 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html> <head>
+
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocabulary Anagram</title>
+
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css" integrity="sha384-1q8mTJOASx8j1Au+a5WDVnPi2lkFfwwEAa8hDDdjZlpLegxhjVME1fgjWPGmkzs7" crossorigin="anonymous">
+
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js" integrity="sha384-0mSbJDEHialfmuBBQP6A4Qrprq5OVfW37PRR3j5ELqxss1yVqOtnepnHVP9aJ7xS" crossorigin="anonymous"></script>
+
+<link rel="stylesheet" href="/static/jumble.css" />
+
+</head>
+
+<body>
+<div class="container">
+
+  <div class="row">
+    <div class="col-xs-6 text-center">
+      <h1>Words</h1>
+    </div>
+  </div>
+
+<div class="row">
+  {% for word in g.vocab %}
+    <div class="col-xs-2 text-center"> {{ word }} </div>
+    {% if loop.index is divisibleby 3 %}
+    </div> 
+    <div class="row">
+    {% endif %}
+  {% endfor %}
+</div> 
+
+<br />
+
+<div class="row">
+  <div class="col-xs-6 text-center">
+   Use letters from
+  </div>
+</div>
+<div class="row">
+  <div class="col-xs-6 text-center lead">
+    <strong>{{ session.jumble }}</strong>
+  </div>
+</div>
+<div class="row">
+  <div class="col-xs-6 text-center">
+    to spell {{session.target_count}} words from the list.
+  </div> 
+</div> 
+<br />
+
+<div class="row">
+  <div class="col-xs-6 text-center">
+    <label for="attempt">Word:</label>
+    <input id="attempt" name="attempt" type="text" width="15" autocomplete="off" autofocus />
+    <p id="message" class="message"></p>
+  </div>
+</div>
+
+<br />
+
+<h2>You found </h2>
+<p id="results">
+  {% for match in session.matches %}
+  {{ match }} <br />
+  {% endfor %}
+</p>
+
+<script>
+// Listen for keystrokes in the input box
+$("#attempt").keyup(function(event) {
+   var txt = $("#attempt").val();  
+   var keycode = event.which;      
+   var letter = String.fromCharCode(keycode);
+
+   // Only trigger for letters or the Enter key
+   if (! "ABCDEFGHIJKLMNOPQRSTUVWXYZ".includes(letter) && keycode != 13 && keycode != 8) { return }
+
+   $.getJSON("/_check_word", { text: txt }, function(data) {
+        var rsval = data.result.matched; 
+
+        if (rsval) {
+            // Check for the success redirect
+            if (data.result.redirect) {
+                window.location.href = data.result.redirect;
+            }
+            // Add word to the list, clear the box, and clear errors
+            $("#results").append(txt + "<br />");
+            $("#attempt").val("");
+            $("#message").html(""); 
+        } else {
+            // Display error message (or empty string if user is still typing)
+            if (data.result.message) {
+                $("#message").html(data.result.message);
+            } else {
+                $("#message").html("");
+            }
+        }
+    });
+});
+</script>
+
+</div> </body> </html>
