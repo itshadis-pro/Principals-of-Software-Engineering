@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Saved Brevet Controle Times</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet"
+    href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+</head>
+
+<body>
+<div class="container">
+  <h1>Saved Brevet Controle Times</h1>
+
+  {% for entry in entries %}
+    <h3>{{ entry.brevet_dist }} km brevet, starting {{ entry.begin_date }} {{ entry.begin_time }}</h3>
+
+    <table class="table table-bordered">
+      <tr>
+        <th>Miles</th>
+        <th>Km</th>
+        <th>Location</th>
+        <th>Open</th>
+        <th>Close</th>
+      </tr>
+
+      {% for control in entry.controls %}
+      <tr>
+        <td>{{ control.miles }}</td>
+        <td>{{ control.km }}</td>
+        <td>{{ control.location }}</td>
+        <td>{{ control.open }}</td>
+        <td>{{ control.close }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endfor %}
+
+  <a href="/" class="btn btn-default">Back</a>
+</div>
+</body>
+</html>
